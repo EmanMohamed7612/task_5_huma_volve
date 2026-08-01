@@ -28,4 +28,14 @@ class CategoryModel {
       strCategoryDescription: strCategoryDescription ?? '',
     );
   }
+  Map<String, dynamic> toJson() {
+  return {
+    'idCategory': idCategory,
+    'strCategory': strCategory,
+    'strCategoryThumb': strCategoryThumb,
+    'strCategoryDescription': strCategoryDescription,
+  };
 }
+}
+
+

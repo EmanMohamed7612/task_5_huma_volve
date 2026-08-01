@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive/hive.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:reciepe_app/core/constants/app_colors.dart';
 import 'package:reciepe_app/core/network/api_service.dart';
 import 'package:reciepe_app/feature/home/data/data_sources/home_data_source.dart';
+import 'package:reciepe_app/feature/home/data/data_sources/home_local_data_source.dart';
 import 'package:reciepe_app/feature/home/data/data_sources/home_remote_data_source_imp.dart';
 import 'package:reciepe_app/feature/home/data/repository/home_repository_imp.dart';
 import 'package:reciepe_app/feature/home/domain/repository/home_repository.dart';
@@ -12,7 +15,16 @@ import 'package:reciepe_app/feature/home/presentation/view_model/recipe_home_cub
 import 'package:reciepe_app/feature/home/presentation/view_model/recipe_home_state.dart';
 import 'package:reciepe_app/feature/home/presentation/view/recipe_home_screen.dart';
 
-void main() {
+void main()async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize Hive
+  await Hive.initFlutter();
+  
+  // Open Boxes for caching
+  await Hive.openBox('categories_box');
+  await Hive.openBox('meals_box');
+  await Hive.openBox('meal_details_box');
   runApp(const RecipeApp());
 }
 
@@ -21,10 +33,17 @@ class RecipeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ApiService apiService = ApiService();
-    final HomeDataSource homeDataSource = HomeRemoteDataSourceImp(apiService);
-    final HomeRepository homeRepository = HomeRepositoryImp(homeDataSource);
+    final HomeDataSource homeRemoteDataSource = HomeRemoteDataSourceImp(apiService);
+    final HomeLocalDataSource homeLocalDataSource = HomeLocalDataSourceImp(); // <-- زيادة السطر دا
+
+    // مرري الاثنين مع بعض هنا 👇
+    final HomeRepository homeRepository = HomeRepositoryImp(
+      homeRemoteDataSource, 
+      homeLocalDataSource,
+    );
+
     final HomeGetCategoryUseCase homeGetCategoryUseCase = HomeGetCategoryUseCase(homeRepository);
-    final HomeGetMealsUseCase homeGetMealsUseCase = HomeGetMealsUseCase(homeRepository,);
+    final HomeGetMealsUseCase homeGetMealsUseCase = HomeGetMealsUseCase(homeRepository);
     final RecipeHomeCubit recipeHomeCubit = RecipeHomeCubit(homeGetCategoryUseCase,homeGetMealsUseCase,RecipeHomeInitial(),);
     return MaterialApp(
       title: 'Recipe App',

@@ -20,4 +20,11 @@ class MealModel {
       strMealThumb: strMealThumb ?? '',
     );
   }
+  Map<String, dynamic> toJson() {
+  return {
+    'idMeal': idMeal,
+    'strMeal': strMeal,
+    'strMealThumb': strMealThumb,
+  };
+}
 }
